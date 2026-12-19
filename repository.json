@@ -10,7 +10,7 @@
       "tags": ["Security"]
     },
     {
-      "name": "iAqualink",
+      "name": "iAqualink Enhanced (Thaeropath)",
       "description": "Controls Jandy iAqualink pool and spa systems from Hubitat: filter pump, spa mode, heaters, aux circuits, color lights, OneTouch scenes and temperature sensors, with optional salt cell output automation and Google Sheets temperature logging.",
       "location": "https://raw.githubusercontent.com/thaeropath/iaqualink-hubitat-integration/main/packageManifest.json",
       "category": "Integrations",
