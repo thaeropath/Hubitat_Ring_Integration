@@ -8,6 +8,13 @@
       "description": "Bridges Ring cameras, sensors, alarm system, door locks, and smart lights to Hubitat Elevation via a local Node.js bridge server. Real-time events via WebSocket push — no polling required for alarm hub devices.",
       "location": "https://raw.githubusercontent.com/thaeropath/Hubitat_Ring_Integration/main/packageManifest.json",
       "tags": ["Security"]
+    },
+    {
+      "name": "iAqualink",
+      "description": "Controls Jandy iAqualink pool and spa systems from Hubitat: filter pump, spa mode, heaters, aux circuits, color lights, OneTouch scenes and temperature sensors, with optional salt cell output automation and Google Sheets temperature logging.",
+      "location": "https://raw.githubusercontent.com/thaeropath/iaqualink-hubitat-integration/main/packageManifest.json",
+      "category": "Integrations",
+      "tags": ["Pools & Spas", "Cloud"]
     }
   ]
 }
