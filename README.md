@@ -111,6 +111,8 @@ LOG_LEVEL=info
 
 ## Step 4 — Deploy the bridge
 
+**Before you deploy:** assign your bridge host a static IP (or a DHCP reservation in your router) so its address never changes. Hubitat stores the bridge IP at setup time — if it changes, commands from Hubitat stop reaching the bridge. Most routers let you reserve an IP by MAC address under DHCP settings. Note: if your machine has **Private/Random MAC address** (a privacy feature on macOS, iOS, and some Linux distros), disable it for the interface connected to your LAN, or the reservation won't hold after a reconnect.
+
 Choose one option:
 
 ### Option A — Docker (Raspberry Pi with Docker, or NAS)
@@ -164,6 +166,39 @@ npm install -g pm2
 pm2 start dist/index.js --name ring-bridge
 pm2 save && pm2 startup
 ```
+
+---
+
+### Option D — Windows PC
+
+**With Docker:** install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/) (Windows 10/11, WSL 2 backend — the installer sets it up). Then, from the `bridge` folder in PowerShell:
+
+```powershell
+docker compose up -d --build
+```
+
+**Without Docker:** install [Node.js 20 LTS](https://nodejs.org/), then from the `bridge` folder:
+
+```powershell
+npm install
+npm run build
+npm install -g pm2
+pm2 start dist/index.js --name ring-bridge
+pm2 save
+```
+
+`pm2 startup` doesn't work on Windows. To start the bridge on boot, use [pm2-installer](https://github.com/jessety/pm2-installer) or [NSSM](https://nssm.cc/) to run it as a Windows service.
+
+**Windows-specific setup:**
+
+- **Allow port 3000 through Windows Firewall.** Windows blocks incoming connections by default, so Hubitat can't reach the bridge until you add a rule. In an admin PowerShell window:
+  ```powershell
+  New-NetFirewallRule -DisplayName "Ring Bridge" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow
+  ```
+  If `curl http://localhost:3000/health` works on the PC but `http://<pc-ip>:3000/health` fails from another device, the firewall is the cause.
+- **Disable sleep.** Settings → System → Power → set sleep to **Never** when plugged in. A sleeping PC receives no events.
+- **Start Docker on boot** (Docker only). Docker Desktop → Settings → General → enable **Start Docker Desktop when you sign in**. Docker Desktop only starts after a user signs in, so the PC also needs to sign in automatically after a reboot.
+- **Turn off random hardware addresses** for Wi-Fi. Settings → Network & internet → Wi-Fi → your network → **Random hardware addresses: Off**. Otherwise your router's DHCP reservation won't hold. A wired connection avoids this.
 
 ---
 
@@ -229,9 +264,13 @@ After pasting the app code in Apps Code, click the **OAuth** button at the top o
 - Confirm the bridge is running: `curl http://<bridge-ip>:3000/health`
 - Confirm the IP and port in the Hubitat app match your `.env`
 - Bridge and Hubitat hub must be on the same LAN segment
+- On Windows, allow inbound port 3000 through Windows Firewall (see Option D)
 
 **Ring refresh token expired or invalid**
 Re-run `npx ring-auth-cli`, paste the new token into `.env` as `RING_REFRESH_TOKEN`, and restart the bridge. After that the bridge handles all future rotations automatically.
+
+**Commands from Hubitat stop working after bridge restart or network change**
+The most common cause is that the bridge host's IP address changed. Hubitat stores the IP at setup time and won't discover a new one automatically. Check the current IP of your bridge host, then update it in **Hubitat → Apps → Ring Integration → Bridge IP Address** and save. To prevent recurrence, set a static IP or DHCP reservation for the bridge host in your router. If your machine uses a **private/random MAC address** (a privacy feature on macOS and some Linux distros), disable it for the LAN interface — otherwise the MAC seen by your router changes and the reservation won't hold.
 
 **Events stop arriving after bridge restart**
 Check that `HUBITAT_EVENT_URL` and `HUBITAT_ACCESS_TOKEN` in `.env` still match the Hubitat app setup page. These values change if you uninstall and reinstall the Ring Integration app on Hubitat.
